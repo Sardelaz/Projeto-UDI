@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Técnico - Manutenção Industrial</title>
+    <link rel="stylesheet" href="manutencao.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo"><img src="./img/logo.png" alt="logo"></div>
+        <div class="user-info">
+            <i class="fas fa-bell notification" onclick="alert('Sem novas notificações no momento.')"></i>
+            <span>Técnico: João Silva</span>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <section class="quick-actions">
+            <button class="btn-emergency" id="btnNovaOS"><i class="fas fa-plus"></i> Nova OS Corretiva</button>
+        </section>
+
+        <section class="os-section" id="containerOS">
+            <h2><i class="fas fa-tasks"></i> Ordens de Serviço Atribuídas</h2>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="os-id">OS #1024 - Prensa Hidráulica</span>
+                    <span class="status alert os-status-badge">Pendente</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Local:</strong> Linha de Produção A</p>
+                    <p><strong>Prioridade:</strong> Alta</p>
+                    <div class="actions">
+                        <button class="btn-primary btn-iniciar">Iniciar Manutenção</button>
+                        <button class="btn-secondary btn-historico">Ver Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section" id="sessaoFormulario">
+            <h2><i class="fas fa-edit"></i> Registro de Execução</h2>
+            <form id="formExecucao">
+                <label>Diagnóstico da Falha</label>
+                <textarea id="campoDiagnostico" placeholder="Descreva o problema encontrado..." required></textarea>
+
+                <div class="grid-form">
+                    <div>
+                        <label>Tempo de Execução</label>
+                        <input type="text" placeholder="Ex: 01:30h" required>
+                    </div>
+                    <div>
+                        <label>Peças Utilizadas</label>
+                        <input type="text" placeholder="Ex: Rolamento XYZ">
+                    </div>
+                </div>
+
+                <label>Fotos do Equipamento</label>
+                <input type="file" accept="image/*" capture="camera">
+
+                <label>Alterar Status</label>
+                <select id="selectStatus">
+                    <option value="Em andamento">Em andamento</option>
+                    <option value="Aguardando peça">Aguardando peça</option>
+                    <option value="Finalizada">Finalizada</option>
+                </select>
+
+                <button type="submit" class="btn-success">Salvar e Finalizar</button>
+            </form>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnNovaOS = document.getElementById('btnNovaOS');
+            const containerOS = document.getElementById('containerOS');
+            const formExecucao = document.getElementById('formExecucao');
+            const selectStatus = document.getElementById('selectStatus');
+            const sessaoFormulario = document.getElementById('sessaoFormulario');
+            const campoDiagnostico = document.getElementById('campoDiagnostico');
+            
+            let osAtual = null; // Variável para lembrar em qual OS estamos trabalhando no momento
+
+            // 1. Criar uma Nova OS na tela
+            btnNovaOS.addEventListener('click', () => {
+                const equipamento = prompt("Qual o nome do equipamento com falha?");
+                if (!equipamento) return; // Se o usuário cancelar, não faz nada
+
+                const numeroOS = Math.floor(Math.random() * 9000) + 1000; // Gera número aleatório (ex: 4592)
+                
+                // Cria o "molde" HTML do novo card
+                const novoCard = document.createElement('div');
+                novoCard.classList.add('card');
+                novoCard.innerHTML = `
+                    <div class="card-header">
+                        <span class="os-id">OS #${numeroOS} - ${equipamento}</span>
+                        <span class="status alert os-status-badge">Pendente</span>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Local:</strong> Chão de fábrica</p>
+                        <p><strong>Prioridade:</strong> Emergencial</p>
+                        <div class="actions">
+                            <button class="btn-primary btn-iniciar">Iniciar Manutenção</button>
+                            <button class="btn-secondary btn-historico">Ver Histórico</button>
+                        </div>
+                    </div>
+                `;
+
+                // Insere o novo card logo abaixo do título <h2>
+                containerOS.insertBefore(novoCard, containerOS.children[1]);
+            });
+
+            // 2. Interagir com os botões dentro dos cards (usando delegação de eventos)
+            // Ouvimos os cliques no container inteiro e verificamos se clicou em um botão específico
+            containerOS.addEventListener('click', (evento) => {
+                
+                // Se clicou no botão de Iniciar Manutenção
+                if (evento.target.classList.contains('btn-iniciar')) {
+                    // Encontra o card pai do botão clicado e salva na variável
+                    osAtual = evento.target.closest('.card'); 
+                    
+                    const badge = osAtual.querySelector('.os-status-badge');
+                    badge.textContent = 'Em andamento';
+                    badge.style.backgroundColor = '#f39c12'; // Laranja
+                    
+                    selectStatus.value = 'Em andamento';
+                    sessaoFormulario.scrollIntoView({ behavior: 'smooth' });
+                    setTimeout(() => campoDiagnostico.focus(), 500);
+                }
+
+                // Se clicou no botão de Ver Histórico
+                if (evento.target.classList.contains('btn-historico')) {
+                    alert("Equipamento sem histórico de quebras recentes.");
+                }
+            });
+
+            // 3. Salvar o Formulário e atualizar a OS correta
+            formExecucao.addEventListener('submit', (evento) => {
+                evento.preventDefault();
+                
+                if (!osAtual) {
+                    alert("Você precisa clicar em 'Iniciar Manutenção' em uma OS antes de salvar.");
+                    return;
+                }
+
+                const novoStatus = selectStatus.value;
+                const badge = osAtual.querySelector('.os-status-badge');
+                
+                badge.textContent = novoStatus;
+                
+                if(novoStatus === 'Finalizada') {
+                    badge.style.backgroundColor = '#27ae60'; // Verde
+                } else if (novoStatus === 'Aguardando peça') {
+                    badge.style.backgroundColor = '#e74c3c'; // Vermelho
+                } else {
+                    badge.style.backgroundColor = '#f39c12'; // Laranja
+                }
+
+                alert('✅ Registro salvo com sucesso!');
+                
+                formExecucao.reset(); 
+                osAtual = null; // Limpa a memória da OS atual
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
